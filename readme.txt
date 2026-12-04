@@ -4,7 +4,7 @@ Tags: ai chatbot, chatgpt, wordpress chatbot, site search, ai search, anthropic,
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,12 +40,13 @@ Key principles:
 * WooCommerce: scans products, prices, discounts, reviews, and descriptions
 * WooCommerce: finds the cheapest or most expensive product among more than 1000 products, and identifies the ones matching specific features requested by the user
 * 💬 **bbPress forum support**: scans forum topics and replies to provide the most relevant answer to support questions
-* 🗨️ **Chatbot on your forum**: choose how the chatbot appears on bbPress pages (same as the rest of the site, automatic insertion at the top of forum pages, or floating bubble)
+* 🗨️ **Chatbot on your forum**: choose how the chatbot appears on bbPress pages (same as the rest of the site, automatic insertion at the top of forum pages, or floating capsule)
 * 🧩 **Custom fields**: add the text of your custom fields (ACF, Meta Box, Pods, Toolset, JetEngine) and of your own content types to what the chatbot reads
 * Manual scan or automatic daily scan
-* Front-end chatbot via shortcode, pop-up bubble, or automatic insertion, check the [set-up guide](https://fabio-plugins.com/installation-guide/#step-06)
+* Front-end chatbot via shortcode, floating capsule, or automatic insertion, check the [set-up guide](https://fabio-plugins.com/installation-guide/#step-06)
 * Customizable welcome message to increase user engagement, check the [set-up guide](https://fabio-plugins.com/installation-guide/#step-07)
-* 🎨 **Customizable colors, gradients, and bubble position for a chatbot that blends into your design**, check the [set-up guide](https://fabio-plugins.com/installation-guide/#step-05)
+* 💬 Capsule chat bar with typed welcome text and 2 one-click pre-questions
+* 🎨 **"Match my theme colors" button, customizable colors, gradients, shadow and corner rounding for a chatbot that blends into your design**, check the [set-up guide](https://fabio-plugins.com/installation-guide/#step-05)
 * 🔒 **Secure and reliable answer generation**
 * 🤖 **Support for multiple AI providers**: OpenAI, Google Gemini, Mistral AI, and Anthropic (Claude) — bring your own API key, check the [set-up guide](https://fabio-plugins.com/installation-guide/#step-04)
 * OpenAI models: GPT-5.6 Luna, GPT-6 Luna
@@ -62,14 +63,14 @@ Key principles:
 * Unlimited CSV export of conversation history
 * 💡 **Helpful alternatives**: when your site has no answer, the chatbot suggests up to 3 related contents from your site instead of a dead end
 * 🧠 Conversation memory: the chatbot understands short follow-up answers such as "yes" or "the first one" by using the last messages of the conversation
-* 🗂️ Conversation kept while visitors browse your site: the chat history survives page changes, and the chatbot opens closed on every new page. A visitor can start in the chatbot inserted in your content and continue the same conversation in the floating bubble on your forum (same browser tab)
+* 🗂️ Conversation kept while visitors browse your site: the chat history survives page changes, and the chatbot opens closed on every new page. A visitor can start in the chatbot inserted in your content and continue the same conversation in the floating capsule on your forum (same browser tab)
 
 == Usage ==
 
 1. 🔌 Install and activate the plugin
 2. 🔑 Configure your own API key in the settings (OpenAI, Gemini, Mistral, or Anthropic)
 3. 🔍 A site scan runs automatically
-4. 🖥️ Choose how to display the chatbot: shortcode `[fabioai_chatbot]`, floating bubble, or automatic insertion
+4. 🖥️ Choose how to display the chatbot: shortcode `[fabioai_chatbot]`, floating capsule, or automatic insertion
 5. 📊 Analyze the questions asked by users and the answers given by Fabio AI ChatBot Lite
 
 == Settings ==
@@ -80,7 +81,7 @@ From the WordPress admin panel, you can:
 * 💬 Define the chatbot welcome message
 * 🔑 Configure the OpenAI, Gemini, Mistral, and/or Anthropic API key
 * 🤖 Choose the specific AI model per provider (e.g. Claude Haiku 5.5 for lower cost, Claude Sonnet 5.5 for higher accuracy)
-* 🎨 Customize the chatbot's appearance (colors, gradients, bubble position)
+* 🎨 Customize the chatbot's appearance ("Match my theme colors", colors, gradients, shadow and round button size)
 * ⬇️ Download conversations
 
 == Security & Reliability ==
@@ -140,7 +141,7 @@ Need more control over your chatbot? Fabio AI ChatBot Biz unlocks advanced featu
 * 💬 **Comments scanning**: choose whether the chatbot scans and reads your visitors' comments
 * 🎯 **Buying-intent detection**: an additional instructions field to fine-tune how the chatbot detects and reacts to buying intent, guiding visitors toward a call-to-action
 * 🎭 **2 extra tones**: Friendly, and Professional & Serious, in addition to the default tone
-* 🖼️ **Custom bubble icon**: replace the default chat icon with your own logo for more virality and engagement
+* 🖼️ **Custom chatbot icon**: replace the default chat icon with your own logo in the capsule bar and the minimized round button, for more virality and engagement
 * 📅 **Extended analytics**: filter your analytics by the last 30 days, all time or a custom date range, and receive a daily report by email
 * 🆓 **14-day free trial**
 
@@ -180,6 +181,18 @@ The AI model gives an intent label (purchase, price, delivery, support, comparis
 No cookies and no personal data such as IP addresses, names or email addresses. A random identifier is kept in the browser session storage only, and is deleted when the tab is closed. See the Privacy section for the full list of stored data.
 
 == Changelog ==
+
+= 1.5.0 =
+* New: capsule chat bar, the only chatbot design. Existing installations switch to it on update and keep their color settings
+* New: the welcome text is typed automatically in the input field, one line after the other (one sentence per line)
+* New: 2 pre-questions set in the settings (Step 5), shown as buttons in the same block as the chat bar: one click sends the question to the chatbot
+* New: clicking in the chat bar reopens the conversation history
+* New: "Match my theme colors" button (Step 3): reads the colors, buttons and corner rounding of your home page and fills in the chatbot colors. Nothing is saved until you click "Save Changes", and an Undo link restores the previous colors
+* New: capsule design settings: border color, text color, pre-question button color and corner rounding
+* New: "Show color settings" button in Step 3: the detailed color, gradient and shadow settings are hidden by default
+* New: "Round button size" setting (48 to 120 px, 56 by default, limited to 72 px on phones)
+* Changed: the "Floating bubble" display mode (and the bbPress "floating" option) now shows the floating capsule at the bottom center of the screen
+* Improved: the chatbot uses your theme font, follows the chatbot background color (dark themes), and the "Shadow & elevation" setting applies to the capsule
 
 = 1.4.0 =
 * Improved: the chatbot now answers in the language of the visitor's question instead of always using the site language. The language of your content never decides the answer language. If the visitor's language cannot be determined (very short message, single word, heavy misspelling), it answers in your WordPress installation language.
@@ -268,6 +281,9 @@ No cookies and no personal data such as IP addresses, names or email addresses. 
 * Initial submission of Fabio AI ChatBot Lite.
 
 == Upgrade Notice ==
+
+= 1.5.0 =
+New capsule chat bar with typed welcome text, 2 pre-questions and a "Match my theme colors" button. Your color settings are kept. No manual scan required.
 
 = 1.4.0 =
 The chatbot now answers in the language of the visitor's question, and falls back to the site language when it cannot tell.

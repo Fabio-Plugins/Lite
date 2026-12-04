@@ -1,0 +1,370 @@
+/* ==============================
+   Module Capsule
+   Barre de saisie « capsule », pré-questions, panneau de conversation.
+   Valeurs reprises de la maquette « Final · Grand écran 1440 px ».
+   La police est celle du thème (inherit).
+   Réglages transmis par le plugin (variables CSS sur :root) :
+   --fabioai-capsule-accent        bouton d'envoi, icône, bouton réduit
+   --fabioai-capsule-bar-bg        fond de la barre
+   --fabioai-capsule-panel-bg      fond du panneau de conversation
+   --fabioai-capsule-border-color  bordures
+   --fabioai-capsule-text-color    texte de la barre et des pastilles
+   --fabioai-capsule-chip-bg       fond des pastilles
+   --fabioai-capsule-radius        arrondi (32px = pilule, maquette)
+   ============================== */
+
+.fabioai-capsule {
+  --fabioai-capsule-accent-color: var(--fabioai-capsule-accent, #2346D6);
+  --fabioai-capsule-border: var(--fabioai-capsule-border-color, #E1E4EC);
+  --fabioai-capsule-text: var(--fabioai-capsule-text-color, #15171C);
+  --fabioai-capsule-bar: var(--fabioai-capsule-bar-bg, #FFFFFF);
+  --fabioai-capsule-muted: color-mix(in srgb, var(--fabioai-capsule-text) 68%, var(--fabioai-capsule-bar));
+  --fabioai-capsule-r: var(--fabioai-capsule-radius, 32px);
+  --fabioai-capsule-ls: var(--fabioai-capsule-launcher-size, 56px);
+  --fabioai-capsule-shadow: 0 14px 36px rgba(21, 23, 28, 0.16);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  font-family: inherit;
+  color: var(--fabioai-capsule-text);
+}
+
+.fabioai-capsule *,
+.fabioai-capsule *::before,
+.fabioai-capsule *::after {
+  box-sizing: border-box;
+}
+
+/* Mode bulle : barre fixée en bas au centre de l'écran */
+.fabioai-capsule.fabioai-capsule-fixed {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 32px;
+  z-index: 999999;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.fabioai-capsule.fabioai-capsule-fixed > * {
+  pointer-events: auto;
+}
+
+/* Texte réservé aux lecteurs d'écran */
+.fabioai-capsule .fabioai-capsule-sr {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* ---------- Panneau de conversation ---------- */
+
+.fabioai-capsule .fabioai-capsule-panel {
+  --spacing: 16px;
+  --border-radius: 14px;
+  --bg-user: var(--fabioai-chatbot-user-bg, #6c5ce7);
+  --bg-bot: var(--fabioai-chatbot-bot-bg, #f4f6ff);
+
+  width: 100%;
+  max-width: 640px;
+  max-height: min(560px, calc(100vh - 220px));
+  max-height: min(560px, calc(100dvh - 220px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--fabioai-capsule-panel-bg, #FFFFFF);
+  color: var(--fabioai-capsule-text);
+  border: 1px solid var(--fabioai-capsule-border);
+  border-radius: min(24px, var(--fabioai-capsule-r));
+  box-shadow: var(--fabioai-capsule-shadow);
+}
+
+.fabioai-capsule .fabioai-capsule-panel[hidden] {
+  display: none !important;
+}
+
+/* Mode intégré : le panneau n'a pas besoin d'être aussi limité en hauteur */
+.fabioai-capsule:not(.fabioai-capsule-fixed) .fabioai-capsule-panel {
+  max-height: 70vh;
+}
+
+.fabioai-capsule .fabioai-capsule-panel > :first-child {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* ---------- Pré-questions ---------- */
+
+.fabioai-capsule-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 640px;
+}
+
+.fabioai-capsule-chips .fabioai-capsule-chip {
+  height: 36px;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 16px;
+  border-radius: min(18px, var(--fabioai-capsule-radius, 32px));
+  border: 1px solid var(--fabioai-capsule-border-color, #E1E4EC);
+  background: var(--fabioai-capsule-chip-bg, #FFFFFF);
+  box-shadow: 0 2px 8px rgba(21, 23, 28, 0.06);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--fabioai-capsule-text-color, #15171C);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.fabioai-capsule-chips .fabioai-capsule-chip:hover {
+  background: var(--fabioai-capsule-chip-bg, #FFFFFF);
+  color: var(--fabioai-capsule-text-color, #15171C);
+  border-color: var(--fabioai-capsule-accent, #2346D6);
+}
+
+.fabioai-capsule-chips .fabioai-capsule-chip:focus-visible {
+  outline: 2px solid var(--fabioai-capsule-accent, #2346D6);
+  outline-offset: 2px;
+}
+
+/* ---------- Barre de saisie ---------- */
+
+/* Bloc unique : pré-questions + barre dans le même cadre (fond, bordure, ombre) */
+.fabioai-capsule .fabioai-capsule-dock {
+  width: 100%;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--fabioai-capsule-r);
+  background: var(--fabioai-capsule-bar);
+  border: 1px solid var(--fabioai-capsule-border);
+  box-shadow: var(--fabioai-capsule-shadow);
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.fabioai-capsule .fabioai-capsule-dock:focus-within {
+  border-color: color-mix(in srgb, var(--fabioai-capsule-accent-color) 45%, var(--fabioai-capsule-border));
+}
+
+/* Pré-questions à l'intérieur du cadre, alignées sur le texte du champ */
+.fabioai-capsule .fabioai-capsule-dock .fabioai-capsule-chips {
+  justify-content: flex-start;
+  max-width: none;
+  padding: 12px 16px 0 16px;
+}
+
+.fabioai-capsule .fabioai-capsule-dock .fabioai-capsule-chip {
+  box-shadow: none;
+}
+
+.fabioai-capsule .fabioai-capsule-bar {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 22px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Remise à zéro des styles de boutons du thème */
+.fabioai-capsule .fabioai-capsule-bar button,
+.fabioai-capsule .fabioai-capsule-launcher {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  font: inherit;
+  line-height: 0;
+  text-transform: none;
+  letter-spacing: normal;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.fabioai-capsule .fabioai-capsule-bar button:focus-visible,
+.fabioai-capsule .fabioai-capsule-launcher:focus-visible {
+  outline: 2px solid var(--fabioai-capsule-accent-color);
+  outline-offset: 2px;
+}
+
+.fabioai-capsule .fabioai-capsule-bar svg,
+.fabioai-capsule .fabioai-capsule-launcher svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Icône bulle à gauche (ouvre la conversation quand il y en a une) */
+.fabioai-capsule .fabioai-capsule-bar .fabioai-capsule-toggle {
+  min-width: 20px;
+  height: 24px;
+  background: transparent;
+  color: var(--fabioai-capsule-accent-color);
+  cursor: default;
+}
+
+.fabioai-capsule.fabioai-capsule-has-history .fabioai-capsule-bar .fabioai-capsule-toggle {
+  cursor: pointer;
+}
+
+.fabioai-capsule .fabioai-capsule-bar .fabioai-capsule-input {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 48px;
+  color: var(--fabioai-capsule-text);
+}
+
+.fabioai-capsule .fabioai-capsule-bar .fabioai-capsule-input:focus {
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+.fabioai-capsule .fabioai-capsule-bar .fabioai-capsule-input::placeholder {
+  color: var(--fabioai-capsule-muted);
+  opacity: 1;
+}
+
+/* Croix « Fermer » */
+.fabioai-capsule .fabioai-capsule-bar .fabioai-capsule-close {
+  width: 48px;
+  height: 48px;
+  border-radius: min(24px, max(0px, calc(var(--fabioai-capsule-r) - 6px)));
+  background: transparent;
+  color: var(--fabioai-capsule-muted);
+  transition: background-color 0.15s ease;
+}
+
+.fabioai-capsule .fabioai-capsule-bar .fabioai-capsule-close:hover {
+  background: color-mix(in srgb, var(--fabioai-capsule-text) 7%, var(--fabioai-capsule-bar));
+  color: var(--fabioai-capsule-text);
+}
+
+.fabioai-capsule .fabioai-capsule-bar .fabioai-capsule-close[hidden] {
+  display: none;
+}
+
+/* Bouton « Envoyer » */
+.fabioai-capsule .fabioai-capsule-bar .fabioai-capsule-send {
+  width: 48px;
+  height: 48px;
+  border-radius: min(24px, max(0px, calc(var(--fabioai-capsule-r) - 6px)));
+  background: var(--fabioai-capsule-accent-color);
+  color: #FFFFFF;
+  transition: filter 0.15s ease;
+}
+
+.fabioai-capsule .fabioai-capsule-bar .fabioai-capsule-send:hover {
+  background: var(--fabioai-capsule-accent-color);
+  color: #FFFFFF;
+  filter: brightness(0.92);
+}
+
+/* Icône personnalisée (réglage « Chatbot icon ») */
+.fabioai-capsule .fabioai-capsule-icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  max-width: none;
+  object-fit: contain;
+  border-radius: 0;
+}
+
+.fabioai-capsule .fabioai-capsule-launcher .fabioai-capsule-icon,
+.fabioai-capsule .fabioai-capsule-launcher svg {
+  width: calc(var(--fabioai-capsule-ls) * 0.55);
+  height: calc(var(--fabioai-capsule-ls) * 0.55);
+}
+
+/* ---------- Capsule réduite (mode bulle) ---------- */
+
+.fabioai-capsule .fabioai-capsule-launcher {
+  width: var(--fabioai-capsule-ls);
+  height: var(--fabioai-capsule-ls);
+  border-radius: var(--fabioai-capsule-launcher-radius, 50%);
+  background: var(--fabioai-capsule-accent-color);
+  color: #FFFFFF;
+  box-shadow: var(--fabioai-capsule-shadow);
+}
+
+.fabioai-capsule .fabioai-capsule-launcher[hidden],
+.fabioai-capsule.fabioai-capsule-minimized > :not(.fabioai-capsule-launcher) {
+  display: none !important;
+}
+
+/* ---------- Petits écrans ---------- */
+
+@media (max-width: 600px) {
+  .fabioai-capsule {
+    --fabioai-capsule-ls: min(var(--fabioai-capsule-launcher-size, 56px), 72px);
+  }
+
+  .fabioai-capsule.fabioai-capsule-fixed {
+    bottom: 16px;
+    bottom: calc(env(safe-area-inset-bottom) + 16px);
+  }
+
+  .fabioai-capsule .fabioai-capsule-bar {
+    padding-left: 16px;
+  }
+
+  .fabioai-capsule .fabioai-capsule-dock .fabioai-capsule-chips {
+    padding: 10px 12px 0 12px;
+  }
+
+  .fabioai-capsule .fabioai-capsule-panel {
+    max-height: calc(100vh - 190px);
+    max-height: calc(100dvh - 190px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fabioai-capsule *,
+  .fabioai-capsule-chips * {
+    transition: none !important;
+  }
+}
