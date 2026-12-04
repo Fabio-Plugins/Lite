@@ -65,6 +65,11 @@ class FabioAIChatbot_Shortcodes {
     // Le chatbot n'est affiché qu'une fois par page (son id HTML est unique).
     private static $bbpress_chatbot_inserted = false;
 
+    /**
+     * true pendant le rendu de la capsule fixée (mode bulle).
+     */
+    private $render_fixed_capsule = false;
+
     public function __construct() {
         add_shortcode('fabioai_chatbot', [$this, 'render_chatbot']);
         add_action('wp_ajax_fabioai_chatbot_chat_request', [$this, 'handle_chat_request']);
@@ -157,6 +162,9 @@ class FabioAIChatbot_Shortcodes {
             $position_option = 'right';
         }
 
+        // Mode bulle : capsule fixée en bas de l'écran.
+        $fabioai_capsule_fixed = $this->render_fixed_capsule;
+
         ob_start();
         include plugin_dir_path(__FILE__) . '../templates/chatbot-interface.php';
         return ob_get_clean();
@@ -168,27 +176,61 @@ class FabioAIChatbot_Shortcodes {
      * strips <form>, <input> and <button>, which the widget requires.
      */
     private function get_chatbot_allowed_html() {
+        // Balises et attributs de la capsule (includes/capsule.php) compris.
+        $svg_attrs = [
+            'width'           => true,
+            'height'          => true,
+            'viewbox'         => true,
+            'fill'            => true,
+            'stroke'          => true,
+            'stroke-width'    => true,
+            'stroke-linecap'  => true,
+            'stroke-linejoin' => true,
+            'aria-hidden'     => true,
+            'focusable'       => true,
+        ];
         return [
             'div'    => [
-                'id'    => true,
-                'class' => true,
-                'style' => true,
+                'id'     => true,
+                'class'  => true,
+                'style'  => true,
+                'hidden' => true,
+                'data-*' => true,
             ],
             'form'   => [
-                'id' => true,
+                'id'    => true,
+                'class' => true,
+            ],
+            'label'  => [
+                'for'   => true,
+                'class' => true,
             ],
             'input'  => [
                 'type'         => true,
                 'id'           => true,
+                'class'        => true,
                 'placeholder'  => true,
                 'autocomplete' => true,
                 'required'     => true,
             ],
             'button' => [
-                'type'       => true,
-                'id'         => true,
-                'class'      => true,
-                'aria-label' => true,
+                'type'          => true,
+                'id'            => true,
+                'class'         => true,
+                'aria-label'    => true,
+                'aria-expanded' => true,
+                'hidden'        => true,
+                'data-*'        => true,
+            ],
+            'img'    => [
+                'class'       => true,
+                'src'         => true,
+                'alt'         => true,
+                'aria-hidden' => true,
+            ],
+            'svg'    => $svg_attrs,
+            'path'   => [
+                'd' => true,
             ],
         ];
     }
@@ -256,56 +298,10 @@ class FabioAIChatbot_Shortcodes {
         // On affiche uniquement si mode = bubble
         if ($display_mode !== 'bubble') return;
 
-        $position_option = get_option('fabioai_chatbot_bubble_position', 'right');
-
-        if (!in_array($position_option, ['right', 'left'], true)) {
-            $position_option = 'right';
-        }
-
-        $shadow_style = get_option('fabioai_chatbot_shadow_style', 'soft');
-        $allowed_shadow_styles = ['none', 'soft', 'elevated', 'glow'];
-
-        if (!in_array($shadow_style, $allowed_shadow_styles, true)) {
-            $shadow_style = 'soft';
-        }
-
-        ?>
-
-        <div id="fabioai-chatbot-floating-wrapper" class="fabioai-chatbot-position-<?php echo esc_attr($position_option); ?> fabioai-chatbot-shadow-<?php echo esc_attr($shadow_style); ?>">
-
-            <div id="fabioai-chatbot-floating-bubble" aria-label="Open chatbot">
-                <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-
-                    <!-- Chat bubble -->
-                    <path d="M22 46c-9 0-16-6.5-16-14.5S13 17 22 17h20c9 0 16 6.5 16 14.5S51 46 42 46H31l-11 7v-7h2z"
-                    fill="currentColor"/>
-
-                    <!-- Main sparkle -->
-                    <path d="M48 9l2.2 5.2L55 16l-4.8 1.8L48 23l-2.2-5.2L41 16l4.8-1.8L48 9z"
-                    fill="currentColor"/>
-
-                    <!-- Secondary sparkle -->
-                    <path d="M16 11l1.2 2.8L20 15l-2.8 1.2L16 19l-1.2-2.8L12 15l2.8-1.2L16 11z"
-                    fill="currentColor"/>
-
-                    <!-- Micro sparkle -->
-                    <circle cx="40" cy="8" r="1.4" fill="currentColor"/>
-
-                    <!-- Typing dots -->
-                    <circle cx="24" cy="31" r="2.4" fill="#ffffff"/>
-                    <circle cx="32" cy="31" r="2.4" fill="#ffffff"/>
-                    <circle cx="40" cy="31" r="2.4" fill="#ffffff"/>
-
-                </svg>
-            </div>
-
-            <div id="fabioai-chatbot-floating-chat" class="fabioai-chatbot-hidden">
-                <?php echo do_shortcode('[fabioai_chatbot]'); ?>
-            </div>
-
-        </div>
-
-        <?php
+        // La capsule fixée en bas au centre de l'écran remplace l'ancienne bulle ronde.
+        $this->render_fixed_capsule = true;
+        echo wp_kses(do_shortcode('[fabioai_chatbot]'), $this->get_chatbot_allowed_html());
+        $this->render_fixed_capsule = false;
     }
 
     public function handle_chat_request() {

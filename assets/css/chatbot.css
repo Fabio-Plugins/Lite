@@ -610,3 +610,32 @@ body.fabioai-chatbot-shadow-glow #fabioai-chatbot-floating-bubble {
 .fabioai-chatbot-bubble .fabioai-chatbot-sources li::marker {
   content: none !important;
 }
+
+/* =========================
+   Style capsule : le conteneur ne garde ni cadre ni marge propre
+========================= */
+
+#fabioai-chatbot.fabioai-chatbot-style-capsule {
+  max-width: 640px;
+}
+
+/* Mode bulle : la capsule est fixée à l'écran, le conteneur ne prend aucune place */
+#fabioai-chatbot.fabioai-chatbot-capsule-fixed {
+  margin: 0 !important;
+  height: 0 !important;
+}
+
+/* Réglage « Shadow & elevation » appliqué à la capsule (barre + panneau) */
+body.fabioai-chatbot-shadow-none .fabioai-capsule {
+  --fabioai-capsule-shadow: none;
+}
+
+body.fabioai-chatbot-shadow-elevated .fabioai-capsule {
+  --fabioai-capsule-shadow: 0 22px 50px rgba(21, 23, 28, 0.24), 0 6px 14px rgba(21, 23, 28, 0.10);
+}
+
+body.fabioai-chatbot-shadow-glow .fabioai-capsule {
+  --fabioai-capsule-shadow:
+    0 0 0 1px color-mix(in srgb, var(--fabioai-capsule-accent, #2346D6) 30%, transparent),
+    0 10px 36px color-mix(in srgb, var(--fabioai-capsule-accent, #2346D6) 40%, transparent);
+}

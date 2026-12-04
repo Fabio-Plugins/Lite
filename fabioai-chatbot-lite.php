@@ -3,7 +3,7 @@
 /*
 Plugin Name: Fabio Chatbot Lite for Shop, Blog & Forums
 Description: AI ChatBot With Analytic Features
-Version: 1.4.0
+Version: 1.5.0
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.0
@@ -19,6 +19,10 @@ if ( !defined( 'ABSPATH' ) ) {
 // ==========================
 // CONSTANTES
 // ==========================
+// Version du plugin (à garder identique à l'en-tête "Version" et au "Stable tag" du readme.txt).
+if ( !defined( 'FABIOAI_CHATBOT_PLUGIN_VERSION' ) ) {
+    define( 'FABIOAI_CHATBOT_PLUGIN_VERSION', '1.5.0' );
+}
 if ( !defined( 'FABIOAI_CHATBOT_PLUGIN_PATH' ) ) {
     define( 'FABIOAI_CHATBOT_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
 }
@@ -41,6 +45,8 @@ add_action( 'plugins_loaded', function () {
     require_once FABIOAI_CHATBOT_PLUGIN_PATH . 'includes/fabioai-extra-content.php';
     require_once FABIOAI_CHATBOT_PLUGIN_PATH . 'includes/class-fabioai-chatbot-analytics.php';
     require_once FABIOAI_CHATBOT_PLUGIN_PATH . 'includes/class-fabioai-chatbot-conversations.php';
+    // Style « capsule » de la barre, accueil tapé et pré-questions (module réutilisable).
+    require_once FABIOAI_CHATBOT_PLUGIN_PATH . 'includes/capsule.php';
 } );
 // Charger la page admin uniquement en back-office
 if ( is_admin() ) {
@@ -208,13 +214,19 @@ function fabioai_chatbot_enqueue_assets() {
       --fabioai-chatbot-gradient-enabled: ' . esc_attr( $gradient_enabled_value ) . ';
       --fabioai-chatbot-gradient-style: ' . esc_attr( $gradient_style ) . ';
       --fabioai-chatbot-shadow-style: ' . esc_attr( $shadow_style ) . ';
+  ' . fabioai_capsule_css_vars( [
+        'accent'     => $button_bg,
+        'background' => $chatbot_bg_color,
+    ] ) . '
   }';
   wp_add_inline_style( 'fabioai-chatbot-style', $dynamic_css );
+    // Module capsule (CSS + JS), chargé avant le script du chatbot qui l'utilise.
+  $capsule_script = fabioai_capsule_enqueue( FABIOAI_CHATBOT_PLUGIN_URL, FABIOAI_CHATBOT_PLUGIN_PATH, 'fabioai-chatbot-style' );
     // JS du chatbot
   wp_enqueue_script(
     'fabioai-chatbot-script',
     FABIOAI_CHATBOT_PLUGIN_URL . 'assets/chatbot.js',
-    ['jquery'],
+    ['jquery', $capsule_script],
     filemtime( FABIOAI_CHATBOT_PLUGIN_PATH . 'assets/chatbot.js' ),
     true
 );
@@ -223,6 +235,7 @@ function fabioai_chatbot_enqueue_assets() {
     'ajaxUrl'     => admin_url( 'admin-ajax.php' ),
     'nonce'       => wp_create_nonce( 'fabioai_chatbot_chat_request_nonce' ),
     'welcomeText' => get_option( 'fabioai_chatbot_welcome_text', '' ),
+    'capsule'     => fabioai_capsule_get_front_data(),
 ] );
 }
 
@@ -273,6 +286,22 @@ function fabioai_chatbot_enqueue_admin_scripts() {
         filemtime( FABIOAI_CHATBOT_PLUGIN_PATH . 'admin/admin.js' ),
         true
     );
+    // Bouton « Match my theme colors » (module capsule) : rôle => champ de réglage.
+    $fabioai_admin_page = ( isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '' );
+    if ( $fabioai_admin_page === 'fabioai-chatbot-admin' && function_exists( 'fabioai_capsule_admin_enqueue' ) ) {
+        fabioai_capsule_admin_enqueue( FABIOAI_CHATBOT_PLUGIN_URL, FABIOAI_CHATBOT_PLUGIN_PATH, [
+            'bubble'        => 'fabioai_chatbot_bubble_color',
+            'border'        => 'fabioai_chatbot_border_color',
+            'background'    => 'fabioai_chatbot_background_color',
+            'userBg'        => 'fabioai_chatbot_user_bg',
+            'botBg'         => 'fabioai_chatbot_bot_bg',
+            'button'        => 'fabioai_chatbot_button_bg',
+            'capsuleBorder' => 'fabioai_chatbot_capsule_border_color',
+            'capsuleText'   => 'fabioai_chatbot_capsule_text_color',
+            'chipBg'        => 'fabioai_chatbot_capsule_chip_bg',
+            'radius'        => 'fabioai_chatbot_capsule_radius',
+        ] );
+    }
     wp_localize_script( 'fabioai-chatbot-admin', 'fabioaiChatbotAdmin', [
         'ajaxUrl'         => admin_url( 'admin-ajax.php' ),
         'nonce'           => wp_create_nonce( 'fabioai_chatbot_scan' ),

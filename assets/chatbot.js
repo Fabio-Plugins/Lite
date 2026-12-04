@@ -3,9 +3,21 @@ document.addEventListener('DOMContentLoaded', function () {
   // =========================
   // DOM ELEMENTS
   // =========================
-  const form = document.getElementById('fabioai-chatbot-chat-form');
-  const inputMessage = document.getElementById('fabioai-chatbot-chat-input');
+  // Style « capsule » (module assets/capsule) : autres identifiants pour le formulaire
+  // et le champ, pour ne pas hériter des styles de la barre classique.
+  const form = document.getElementById('fabioai-chatbot-chat-form')
+  || document.getElementById('fabioai-chatbot-capsule-form');
+  const inputMessage = document.getElementById('fabioai-chatbot-chat-input')
+  || document.getElementById('fabioai-chatbot-capsule-input');
   const messagesBox = document.getElementById('fabioai-chatbot-chat-messages');
+
+  const capsuleConfig = (typeof fabioaiChatbotData !== 'undefined' && fabioaiChatbotData.capsule)
+  ? fabioaiChatbotData.capsule
+  : null;
+  const capsuleRoot = document.querySelector('#fabioai-chatbot [data-fabioai-capsule]');
+  const isCapsule = !!capsuleRoot;
+  // API du module capsule, créée plus bas.
+  let capsuleApi = null;
   let fabioaiChatbotStartTime = 0;
   let fabioaiChatbotTimerInterval = null;
 
@@ -173,6 +185,11 @@ document.addEventListener('DOMContentLoaded', function () {
     } catch (e) {
       // Stockage bloqué par le navigateur : le chatbot fonctionne sans historique entre les pages
     }
+
+    // Style capsule : l'icône bulle permet de rouvrir la conversation dès qu'elle existe.
+    if (capsuleApi) {
+      capsuleApi.refresh();
+    }
   }
 
   function loadChatbotSession() {
@@ -208,7 +225,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // Mode intégré : le chatbot s'affiche réduit (un clic le rouvre).
     // La bulle flottante reste fermée par défaut (classe fabioai-chatbot-hidden du template).
     const inlineChatBox = document.getElementById('fabioai-chatbot');
-    if (inlineChatBox && !inlineChatBox.closest('#fabioai-chatbot-floating-chat')) {
+    // (Style capsule : le panneau de conversation est déjà fermé au chargement.)
+    if (inlineChatBox && !isCapsule && !inlineChatBox.closest('#fabioai-chatbot-floating-chat')) {
       inlineChatBox.classList.add('fabioai-chatbot-collapsed');
     }
   }
@@ -592,8 +610,11 @@ document.addEventListener('DOMContentLoaded', function () {
   // =========================
   // BOT WELCOME TEXT (display only if no history)
   // =========================
+  // Style capsule : le message d'accueil est tapé dans le champ de saisie (module capsule),
+  // il n'est donc pas ajouté à la conversation.
   const savedSession = loadChatbotSession();
   if (
+    !isCapsule &&
     typeof fabioaiChatbotData !== 'undefined' &&
     fabioaiChatbotData.welcomeText &&
     fabioaiChatbotData.welcomeText.trim() !== '' &&
@@ -647,5 +668,18 @@ closeButtons.forEach(function (closeButton) {
     }
   });
 });
+
+  // =========================
+  // CAPSULE (accueil tapé, pré-questions, panneau de conversation)
+  // =========================
+  if (window.FabioaiCapsule && isCapsule) {
+    capsuleApi = window.FabioaiCapsule.init(capsuleRoot, {
+      phrases: (capsuleConfig && capsuleConfig.phrases) ? capsuleConfig.phrases : [],
+      hasHistory: function () {
+        return !!(messagesBox && messagesBox.querySelector('.fabioai-chatbot-message'));
+      },
+      onOpen: scrollToLastBotMessageWhenOpened
+    });
+  }
 
 });

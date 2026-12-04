@@ -205,11 +205,26 @@ function fabioai_chatbot_render_admin_page() {
     // ==========================================================
     // STEP 3: COLORS, SHADOW & GRADIENT
     // ==========================================================
-    echo '<tr><th colspan="2"><h2>Step 3: Colors, Shadow &amp; Gradient</h2></th></tr>';
+    echo '<tr><th colspan="2"><h2>Step 3: Colors, Shadow &amp; Gradient <a href="https://fabio-plugins.com/installation-guide/#step-05" target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight:400;margin-left:12px;">Check our installation guide</a></h2></th></tr>';
 
-    // Bubble Color
-    echo '<tr id="fabioai-chatbot-bubble-color-row">';
-    echo '<th scope="row">Bubble color <a href="https://fabio-plugins.com/installation-guide/#step-05" target="_blank"> Check our installation guide</a></th>';
+    // Adapter les couleurs au thème (module capsule)
+    if (function_exists('fabioai_capsule_admin_theme_row')) {
+        fabioai_capsule_admin_theme_row();
+    }
+
+    // Taille du bouton rond (capsule réduite)
+    if (function_exists('fabioai_capsule_admin_launcher_row')) {
+        fabioai_capsule_admin_launcher_row();
+    }
+
+    // Réglages détaillés (couleurs, dégradé, ombre) : repliés par défaut
+    if (function_exists('fabioai_capsule_admin_toggle_open')) {
+        fabioai_capsule_admin_toggle_open();
+    }
+
+    // Bubble Color : plus utilisée par la capsule, ligne masquée, valeur conservée.
+    echo '<tr id="fabioai-chatbot-bubble-color-row" style="display:none">';
+    echo '<th scope="row">Bubble color</th>';
     echo '<td>';
 
     $bubble_color = get_option('fabioai_chatbot_bubble_color', '#ff6a00');
@@ -229,8 +244,8 @@ function fabioai_chatbot_render_admin_page() {
     echo '</td>';
     echo '</tr>';
 
-    // Border Color
-    echo '<tr>';
+    // Border Color : plus utilisée par la capsule (bordure = « Capsule border color »), ligne masquée.
+    echo '<tr style="display:none">';
     echo '<th scope="row">Chatbot border color</th>';
     echo '<td>';
 
@@ -339,6 +354,11 @@ function fabioai_chatbot_render_admin_page() {
     echo '</td>';
     echo '</tr>';
 
+    // Design de la capsule (module capsule)
+    if (function_exists('fabioai_capsule_admin_design_rows')) {
+        fabioai_capsule_admin_design_rows('fabioai-chatbot-color-field');
+    }
+
     // Enable gradients
     echo '<tr>';
     echo '<th scope="row">Enable gradients</th>';
@@ -383,15 +403,19 @@ function fabioai_chatbot_render_admin_page() {
     echo '<option value="none" ' . selected($shadow_style, 'none', false) . '>None</option>';
     echo '<option value="soft" ' . selected($shadow_style, 'soft', false) . '>Soft</option>';
     echo '<option value="elevated" ' . selected($shadow_style, 'elevated', false) . '>Elevated</option>';
-    echo '<option value="glow" ' . selected($shadow_style, 'glow', false) . '>Glow</option>';
+    echo '<option value="glow" ' . selected($shadow_style, 'glow', false) . '>Glow (colored, based on the send button color)</option>';
     echo '</select>';
 
     echo '<p class="description">
-    Choose the shadow depth applied to the chatbot window and the floating bubble.
+    Shadow of the capsule bar and of the conversation panel.
     </p>';
 
     echo '</td>';
     echo '</tr>';
+
+    if (function_exists('fabioai_capsule_admin_toggle_close')) {
+        fabioai_capsule_admin_toggle_close();
+    }
 
     // ==========================================================
     // STEP 4: DISPLAY MODE
@@ -406,7 +430,7 @@ function fabioai_chatbot_render_admin_page() {
 
     echo '<label><input type="radio" name="fabioai_chatbot_display_mode" value="auto" ' . checked($display_mode, 'auto', false) . '> Automatic insertion</label><br>';
 
-    echo '<label><input type="radio" name="fabioai_chatbot_display_mode" value="bubble" ' . checked($display_mode, 'bubble', false) . '> Floating bubble</label>';
+    echo '<label><input type="radio" name="fabioai_chatbot_display_mode" value="bubble" ' . checked($display_mode, 'bubble', false) . '> Floating capsule (fixed at the bottom of the screen)</label>';
 
     echo '</td>';
     echo '</tr>';
@@ -449,7 +473,8 @@ function fabioai_chatbot_render_admin_page() {
     echo '</td>';
     echo '</tr>';
 
-    echo '<tr id="fabioai-chatbot-bubble-row">';
+    // Position de l'ancienne bulle ronde : plus utilisée (capsule centrée), ligne masquée.
+    echo '<tr id="fabioai-chatbot-bubble-row" style="display:none">';
     echo '<th scope="row">Bubble position</th>';
     echo '<td>';
 
@@ -470,7 +495,7 @@ function fabioai_chatbot_render_admin_page() {
 
         echo '<label><input type="radio" name="fabioai_chatbot_bbpress_mode" value="auto" ' . checked($bbpress_mode, 'auto', false) . '> Automatic insertion (at the top of the forum home, each forum, topic and reply page)</label><br>';
 
-        echo '<label><input type="radio" name="fabioai_chatbot_bbpress_mode" value="bubble" ' . checked($bbpress_mode, 'bubble', false) . '> Floating bubble (uses the bubble position above)</label>';
+        echo '<label><input type="radio" name="fabioai_chatbot_bbpress_mode" value="bubble" ' . checked($bbpress_mode, 'bubble', false) . '> Floating capsule (fixed at the bottom of the screen)</label>';
 
         echo '<p class="description">Applies only to bbPress pages and overrides the display mode above there. If you add a heading to the forum with a bbPress hook, the chatbot is shown right after it.</p>';
 
@@ -489,8 +514,14 @@ function fabioai_chatbot_render_admin_page() {
     echo '<textarea name="fabioai_chatbot_welcome_text" rows="3" cols="50">'
     . esc_textarea($welcome_text) .
     '</textarea>';
+    echo '<p class="description">The welcome text is typed automatically in the input field. Write one sentence per line: the lines are typed one after the other, in a loop.</p>';
     echo '</td>';
     echo '</tr>';
+
+    // Pré-questions (module capsule)
+    if (function_exists('fabioai_capsule_admin_prequestion_rows')) {
+        fabioai_capsule_admin_prequestion_rows();
+    }
 
     echo '</table>';
 
