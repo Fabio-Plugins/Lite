@@ -509,11 +509,11 @@ class FabioAIChatbot_Shortcodes {
         $is_procedural_query = false;
 
         $procedural_terms = [
-            'how', 'comment', 'obtenir', 'avoir', 'get',
+            'how', 'comment', 'obtenir', 'get',
             'create', 'creer', 'créer',
             'connect', 'setup', 'configure', 'configuration',
             'guide', 'tutorial', 'tutoriel',
-            'step', 'steps', 'pas',
+            'step', 'steps',
             'api', 'key', 'clé', 'cle',
             'gemini', 'mistral', 'openai', 'anthropic', 'claude',
             'promo', 'code', 'discount', 'coupon', 'checkout', 'reduction', 'réduction'
@@ -777,17 +777,9 @@ class FabioAIChatbot_Shortcodes {
                 $score += 18;
             }
 
-            // Procedural/how-to questions should favor canonical guides,
-// pages and posts over forum discussions.
+            // Procedural/how-to questions: boost titles that look like guides.
+            // Site content and forum content are scored the same way.
             if ($is_procedural_query) {
-                if (in_array($post_type, ['page', 'post'], true)) {
-                    $score += 120;
-                }
-
-                if (in_array($post_type, ['forum', 'topic', 'reply'], true)) {
-                    $score -= 80;
-                }
-
                 $guide_title_terms = [
                     'guide', 'how', 'comment', 'obtenir', 'get',
                     'api', 'key', 'clé', 'cle',
@@ -906,94 +898,35 @@ class FabioAIChatbot_Shortcodes {
         return $b['score'] <=> $a['score'];
     });
 
-    $selected_segments = [];
-    $used_post_ids = [];
-    $type_counts = [];
-
+    // Site content (pages, posts, products...) and bbPress content are
+    // selected alternately, each list keeping its own relevance order.
     $bbpress_types = ['forum', 'topic', 'reply'];
     $max_segments = 100;
-    $max_bbpress_segments = 3;
-    $max_same_type_segments = 100;
+    $min_score = 5;
+    $content_pool = [];
+    $forum_pool = [];
+    $used_post_ids = [];
 
-// First pass: prefer non-bbPress sources when they are relevant.
-// This prevents forums/topics/replies from filling the whole AI context
-// when a dedicated page, post, product or custom content item exists.
     foreach ($scored_segments as $segment) {
         $post_id = (int) $segment['post_id'];
-        $type = (string) $segment['type'];
         $score = isset($segment['score']) ? (int) $segment['score'] : 0;
-
-        if ($score < 5) {
-            continue;
-        }
-
-        if (isset($used_post_ids[$post_id])) {
-            continue;
-        }
-
-        if (in_array($type, $bbpress_types, true)) {
-            continue;
-        }
-
-        if (!isset($type_counts[$type])) {
-            $type_counts[$type] = 0;
-        }
-
-        if ($type_counts[$type] >= $max_same_type_segments) {
-            continue;
-        }
-
-        $selected_segments[] = $segment;
+        if ($score < $min_score || isset($used_post_ids[$post_id])) { continue; }
         $used_post_ids[$post_id] = true;
-        $type_counts[$type]++;
-
-        if (count($selected_segments) >= $max_segments) {
-            break;
+        if (in_array((string) $segment['type'], $bbpress_types, true)) {
+            $forum_pool[] = $segment;
+        } else {
+            $content_pool[] = $segment;
         }
     }
 
-// Second pass: add bbPress only if it is still among the best relevant content,
-// but do not allow it to dominate the whole context.
-    foreach ($scored_segments as $segment) {
-        if (count($selected_segments) >= $max_segments) {
-            break;
-        }
-
-        $post_id = (int) $segment['post_id'];
-        $type = (string) $segment['type'];
-        $score = isset($segment['score']) ? (int) $segment['score'] : 0;
-
-        if ($score < 5) {
-            continue;
-        }
-
-        if (isset($used_post_ids[$post_id])) {
-            continue;
-        }
-
-        if (!isset($type_counts[$type])) {
-            $type_counts[$type] = 0;
-        }
-
-        if (in_array($type, $bbpress_types, true)) {
-            $current_bbpress_count = 0;
-
-            foreach ($bbpress_types as $bbpress_type) {
-                $current_bbpress_count += $type_counts[$bbpress_type] ?? 0;
-            }
-
-            if ($current_bbpress_count >= $max_bbpress_segments) {
-                continue;
-            }
-        }
-
-        if ($type_counts[$type] >= $max_same_type_segments) {
-            continue;
-        }
-
-        $selected_segments[] = $segment;
-        $used_post_ids[$post_id] = true;
-        $type_counts[$type]++;
+    $selected_segments = [];
+    $content_index = 0;
+    $forum_index = 0;
+    while (count($selected_segments) < $max_segments) {
+        $added = false;
+        if (isset($content_pool[$content_index])) { $selected_segments[] = $content_pool[$content_index++]; $added = true; }
+        if (count($selected_segments) < $max_segments && isset($forum_pool[$forum_index])) { $selected_segments[] = $forum_pool[$forum_index++]; $added = true; }
+        if (!$added) { break; }
     }
 
         // =========================
@@ -1151,7 +1084,7 @@ class FabioAIChatbot_Shortcodes {
     - If the answer comes from one source, cite only that one source.
     - If the answer combines information from two sources, cite only those two sources.
     - If several sources contain similar information, prefer the most specific source, especially a dedicated guide, page, product or documentation page.
-    - Do not cite forum sources unless the answer specifically uses forum content.
+    - If both site content and forum content (TYPE forum, topic or reply) are relevant, cite at least one of each.
     - Do not cite sources just to fill the source list.
     - Do not invent SOURCE_IDs. Use only SOURCE_IDs visible in the CONTEXT.
     - At the very end of your answer, always add a separate technical line exactly like this: USED_SOURCES: [S1], [S2]
@@ -1294,6 +1227,34 @@ class FabioAIChatbot_Shortcodes {
             ];
 
             break;
+        }
+    }
+
+// Safety net: when the AI cited only site content or only forum content,
+// add the best relevant source of the missing kind (no AI involved).
+    if (!empty($sources) && count($sources) < 5 && !empty($context_sources)) {
+        $mix_forum_types = ['forum', 'topic', 'reply'];
+        $cited_urls = [];
+        $has_forum = false;
+        $has_content = false;
+        foreach ($sources as $source) { $cited_urls[$source['url']] = true; }
+        foreach ($context_sources as $cs) {
+            if (!empty($cs['url']) && isset($cited_urls[$cs['url']])) {
+                if (in_array($cs['type'], $mix_forum_types, true)) { $has_forum = true; } else { $has_content = true; }
+            }
+        }
+        if ($has_forum !== $has_content) {
+            $best_missing = null;
+            foreach ($context_sources as $cs) {
+                if (empty($cs['url']) || isset($cited_urls[$cs['url']])) { continue; }
+                $is_forum = in_array($cs['type'], $mix_forum_types, true);
+                if ($is_forum !== $has_forum && $cs['score'] >= 5 && ($best_missing === null || $cs['score'] > $best_missing['score'])) {
+                    $best_missing = $cs;
+                }
+            }
+            if ($best_missing !== null) {
+                $sources[] = ['title' => $best_missing['title'], 'url' => $best_missing['url']];
+            }
         }
     }
         // =========================

@@ -3,7 +3,7 @@
 /*
 Plugin Name: Fabio Chatbot Lite for Shop, Blog & Forums
 Description: AI ChatBot With Analytic Features
-Version: 1.5.0
+Version: 1.5.1
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.0
@@ -21,7 +21,7 @@ if ( !defined( 'ABSPATH' ) ) {
 // ==========================
 // Version du plugin (à garder identique à l'en-tête "Version" et au "Stable tag" du readme.txt).
 if ( !defined( 'FABIOAI_CHATBOT_PLUGIN_VERSION' ) ) {
-    define( 'FABIOAI_CHATBOT_PLUGIN_VERSION', '1.5.0' );
+    define( 'FABIOAI_CHATBOT_PLUGIN_VERSION', '1.5.1' );
 }
 if ( !defined( 'FABIOAI_CHATBOT_PLUGIN_PATH' ) ) {
     define( 'FABIOAI_CHATBOT_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
