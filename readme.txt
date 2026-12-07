@@ -4,7 +4,7 @@ Tags: ai chatbot, chatgpt, wordpress chatbot, site search, ai search, anthropic,
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.5.1
+Stable tag: 1.5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -182,6 +182,9 @@ No cookies and no personal data such as IP addresses, names or email addresses. 
 
 == Changelog ==
 
+= 1.5.2 =
+* Changed: each settings step title now shows two links that open in a new tab: "Check installation guide" and "Ask for help"
+
 = 1.5.1 =
 * Changed: answers now mix site content (pages, posts, products) and bbPress forum content fairly. Both are selected alternately by relevance, and forum topics are no longer penalized on "how to" questions
 * Changed: when both site content and forum content are relevant, the sources list shows at least one link of each
@@ -285,6 +288,9 @@ No cookies and no personal data such as IP addresses, names or email addresses. 
 * Initial submission of Fabio AI ChatBot Lite.
 
 == Upgrade Notice ==
+
+= 1.5.2 =
+New help links on each settings step: installation guide and support.
 
 = 1.5.1 =
 Answers and sources now mix site content and bbPress forum content fairly. No manual scan required.
