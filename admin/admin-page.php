@@ -3,6 +3,20 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+if ( ! function_exists( 'fabioai_chatbot_step_help_links' ) ) {
+    /**
+     * Help links shown on the same line as each step title (Step 1, Step 2...).
+     */
+    function fabioai_chatbot_step_help_links() {
+        $style = 'font-size:13px;font-weight:400;';
+        return ' <span style="' . $style . 'margin-left:12px;">'
+            . '<a href="' . esc_url( 'https://fabio-plugins.com/install-chatbot-biz/' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Check installation guide', 'fabio-ai-chatbot-lite' ) . '</a>'
+            . ' - '
+            . '<a href="' . esc_url( 'https://fabio-plugins.com/support/help/help-setting-fabio-chatbot-biz-and-lite/' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Ask for help', 'fabio-ai-chatbot-lite' ) . '</a>'
+            . '</span>';
+    }
+}
+
 function fabioai_chatbot_render_admin_page() {
 
     $welcome_text = get_option('fabioai_chatbot_welcome_text', '');
@@ -51,7 +65,7 @@ function fabioai_chatbot_render_admin_page() {
     // ==========================================================
     // STEP 1: WEBSITE SCAN
     // ==========================================================
-    echo '<tr><th colspan="2"><h2>Step 1: Website Scan</h2><p class="description"><a href="https://fabio-plugins.com/installation-guide/#step-03" target="_blank">Check our installation guide</a></p></th></tr>';
+    echo '<tr><th colspan="2"><h2>Step 1: Website Scan' . fabioai_chatbot_step_help_links() . '</h2></th></tr>';
 
     echo '<tr><td colspan="2">';
 
@@ -117,11 +131,11 @@ function fabioai_chatbot_render_admin_page() {
     // ==========================================================
     // STEP 2: API KEYS
     // ==========================================================
-    echo '<tr><th colspan="2"><h2>Step 2: API Keys</h2></th></tr>';
+    echo '<tr><th colspan="2"><h2>Step 2: API Keys' . fabioai_chatbot_step_help_links() . '</h2></th></tr>';
 
     // AI Provider
     echo '<tr>';
-    echo '<th scope="row">AI Provider <a href="https://fabio-plugins.com/installation-guide/#step-04" target="_blank"> Check our installation guide</a></th>';
+    echo '<th scope="row">AI Provider</th>';
     echo '<td>';
     echo '<select name="fabioai_chatbot_provider" id="fabioai-chatbot-provider">';
     echo '<option value="openai"' . selected($current_provider, 'openai', false) . '>OpenAI</option>';
@@ -205,7 +219,7 @@ function fabioai_chatbot_render_admin_page() {
     // ==========================================================
     // STEP 3: COLORS, SHADOW & GRADIENT
     // ==========================================================
-    echo '<tr><th colspan="2"><h2>Step 3: Colors, Shadow &amp; Gradient <a href="https://fabio-plugins.com/installation-guide/#step-05" target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight:400;margin-left:12px;">Check our installation guide</a></h2></th></tr>';
+    echo '<tr><th colspan="2"><h2>Step 3: Colors, Shadow &amp; Gradient' . fabioai_chatbot_step_help_links() . '</h2></th></tr>';
 
     // Adapter les couleurs au thème (module capsule)
     if (function_exists('fabioai_capsule_admin_theme_row')) {
@@ -420,10 +434,10 @@ function fabioai_chatbot_render_admin_page() {
     // ==========================================================
     // STEP 4: DISPLAY MODE
     // ==========================================================
-    echo '<tr><th colspan="2"><h2>Step 4: Display Mode</h2></th></tr>';
+    echo '<tr><th colspan="2"><h2>Step 4: Display Mode' . fabioai_chatbot_step_help_links() . '</h2></th></tr>';
 
     echo '<tr>';
-    echo '<th scope="row">Display mode <a href="https://fabio-plugins.com/installation-guide/#step-06" target="_blank">Check our installation guide</a></th>';
+    echo '<th scope="row">Display mode</th>';
     echo '<td>';
 
     echo '<label><input type="radio" name="fabioai_chatbot_display_mode" value="manual" ' . checked($display_mode, 'manual', false) . '> Shortcode manual : add [fabioai_chatbot] anywhere</label><br>';
@@ -506,10 +520,10 @@ function fabioai_chatbot_render_admin_page() {
     // ==========================================================
     // STEP 5: WELCOME MESSAGE
     // ==========================================================
-    echo '<tr><th colspan="2"><h2>Step 5: Welcome Message</h2></th></tr>';
+    echo '<tr><th colspan="2"><h2>Step 5: Welcome Message' . fabioai_chatbot_step_help_links() . '</h2></th></tr>';
 
     echo '<tr>';
-    echo '<th scope="row">Welcome text <a href="https://fabio-plugins.com/installation-guide/#step-07" target="_blank">Check our installation guide</a></th>';
+    echo '<th scope="row">Welcome text</th>';
     echo '<td>';
     echo '<textarea name="fabioai_chatbot_welcome_text" rows="3" cols="50">'
     . esc_textarea($welcome_text) .
