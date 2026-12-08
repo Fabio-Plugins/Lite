@@ -46,7 +46,7 @@ add_action( 'plugins_loaded', function () {
     require_once FABIOAI_CHATBOT_PLUGIN_PATH . 'includes/class-fabioai-chatbot-analytics.php';
     require_once FABIOAI_CHATBOT_PLUGIN_PATH . 'includes/class-fabioai-chatbot-conversations.php';
     // Style « capsule » de la barre, accueil tapé et pré-questions (module réutilisable).
-    require_once FABIOAI_CHATBOT_PLUGIN_PATH . 'includes/capsule.php';
+    require_once FABIOAI_CHATBOT_PLUGIN_PATH . 'includes/fabioai-capsule.php';
 } );
 // Charger la page admin uniquement en back-office
 if ( is_admin() ) {

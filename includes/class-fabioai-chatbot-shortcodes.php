@@ -176,7 +176,7 @@ class FabioAIChatbot_Shortcodes {
      * strips <form>, <input> and <button>, which the widget requires.
      */
     private function get_chatbot_allowed_html() {
-        // Balises et attributs de la capsule (includes/capsule.php) compris.
+        // Balises et attributs de la capsule (includes/fabioai-capsule.php) compris.
         $svg_attrs = [
             'width'           => true,
             'height'          => true,

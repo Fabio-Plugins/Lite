@@ -10,7 +10,7 @@ sur une pré-question remplit le champ puis envoie le formulaire du chatbot.
 
 | Fichier | Rôle |
 | --- | --- |
-| `includes/capsule.php` | Options, champs d'admin, chargement CSS/JS, rendu HTML |
+| `includes/fabioai-capsule.php` | Options, champs d'admin, chargement CSS/JS, rendu HTML |
 | `assets/capsule/capsule.css` | Styles de la capsule (police du thème) |
 | `assets/capsule/capsule.js` | Accueil tapé, pré-questions, panneau, réduction |
 | `assets/capsule/theme-adapt.js` | Bouton admin « Match my theme colors » |
@@ -20,11 +20,11 @@ sur une pré-question remplit le champ puis envoie le formulaire du chatbot.
 1. Copier les 3 fichiers ci-dessus aux mêmes emplacements.
 2. Remplacer partout dans ces 3 fichiers `fabioai` par le préfixe du plugin
    (fonctions PHP, constantes, classes CSS, `window.FabioaiCapsule`),
-   puis corriger `FABIOAI_CAPSULE_OPTION_PREFIX` dans `capsule.php` :
+   puis corriger `FABIOAI_CAPSULE_OPTION_PREFIX` dans `fabioai-capsule.php` :
    c'est le préfixe des options du plugin (ex. `fabiosales_chatbot_`).
    Le groupe de réglages utilisé est `<préfixe des options>settings`.
 3. Dans le fichier principal du plugin :
-   - `require_once` de `includes/capsule.php` (dans `plugins_loaded`) ;
+   - `require_once` de `includes/fabioai-capsule.php` (dans `plugins_loaded`) ;
    - dans la fonction d'enqueue front, avant le script du chatbot :
      `$capsule = xxx_capsule_enqueue( PLUGIN_URL, PLUGIN_PATH, 'handle-du-css-principal' );`
      et ajouter `$capsule` aux dépendances du script du chatbot ;
