@@ -3,7 +3,7 @@
 /*
 Plugin Name: Fabio Chatbot Lite for Shop, Blog & Forums
 Description: AI ChatBot With Analytic Features
-Version: 1.5.2
+Version: 1.6.0
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.0
@@ -21,7 +21,7 @@ if ( !defined( 'ABSPATH' ) ) {
 // ==========================
 // Version du plugin (à garder identique à l'en-tête "Version" et au "Stable tag" du readme.txt).
 if ( !defined( 'FABIOAI_CHATBOT_PLUGIN_VERSION' ) ) {
-    define( 'FABIOAI_CHATBOT_PLUGIN_VERSION', '1.5.2' );
+    define( 'FABIOAI_CHATBOT_PLUGIN_VERSION', '1.6.0' );
 }
 if ( !defined( 'FABIOAI_CHATBOT_PLUGIN_PATH' ) ) {
     define( 'FABIOAI_CHATBOT_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
@@ -40,6 +40,8 @@ if ( !defined( 'FABIOAI_CHATBOT_DB_VERSION' ) ) {
 // ==========================
 add_action( 'plugins_loaded', function () {
     require_once FABIOAI_CHATBOT_PLUGIN_PATH . 'includes/stopwords.php';
+    // Protection against bots (IP address, question limits).
+    require_once FABIOAI_CHATBOT_PLUGIN_PATH . 'includes/fabioai-visitor-limits.php';
     require_once FABIOAI_CHATBOT_PLUGIN_PATH . 'includes/class-fabioai-chatbot-shortcodes.php';
     require_once FABIOAI_CHATBOT_PLUGIN_PATH . 'includes/class-fabioai-chatbot-scan.php';
     require_once FABIOAI_CHATBOT_PLUGIN_PATH . 'includes/fabioai-extra-content.php';
@@ -236,6 +238,8 @@ function fabioai_chatbot_enqueue_assets() {
     'nonce'       => wp_create_nonce( 'fabioai_chatbot_chat_request_nonce' ),
     'welcomeText' => get_option( 'fabioai_chatbot_welcome_text', '' ),
     'capsule'     => fabioai_capsule_get_front_data(),
+    'maxMessageLength' => fabioai_chatbot_get_max_message_length(),
+    'limitMessages'    => array_values( fabioai_chatbot_get_limit_messages() ),
 ] );
 }
 

@@ -36,6 +36,7 @@ Dépôt **public** : n'y écrire ni mot de passe, ni clé API, ni information co
 | `includes/class-fabioai-chatbot-conversations.php`, `-analytics.php` | analytics |
 | `includes/fabioai-extra-content.php` | champs et types personnalisés |
 | `includes/fabioai-capsule.php`, `assets/capsule/` | barre capsule (voir son README) |
+| `includes/fabioai-visitor-limits.php` | limites par visiteur (10/min, 60/h, 200/jour, 500 caractères), sans réglage ; liste des adresses Cloudflare |
 | `includes/stopwords.php` | filtrage local (en, fr, de, it, es, pt) |
 
 ## Règles techniques
