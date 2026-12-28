@@ -321,6 +321,24 @@ class FabioAIChatbot_Shortcodes {
         }
 
         // =========================
+        // 0.5 Question limit per visitor
+        // =========================
+        // Every question costs an AI call, paid by the site owner: bots are blocked
+        // before any search and any AI call.
+        $retry_after = fabioai_chatbot_check_rate_limit();
+
+        if ($retry_after > 0) {
+            $limit_messages = fabioai_chatbot_get_limit_messages();
+
+            status_header(429);
+            wp_send_json_error([
+                'code'        => 'rate_limited',
+                'message'     => $limit_messages[$retry_after > MINUTE_IN_SECONDS ? 'long' : 'short'],
+                'retry_after' => $retry_after,
+            ]);
+        }
+
+        // =========================
         // 1. User message
         // =========================
         $message = isset($_POST['message']) ? wp_unslash($_POST['message']) : '';
@@ -328,6 +346,14 @@ class FabioAIChatbot_Shortcodes {
 
         if (empty($message)) {
             wp_send_json_error('Empty Message');
+        }
+
+        // Question too long: refused, never silently truncated.
+        if (mb_strlen($message) > fabioai_chatbot_get_max_message_length()) {
+            wp_send_json_error([
+                'code'    => 'message_too_long',
+                'message' => fabioai_chatbot_get_limit_messages()['size'],
+            ]);
         }
 
         // =========================

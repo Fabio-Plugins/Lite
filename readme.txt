@@ -4,7 +4,7 @@ Tags: ai chatbot, chatgpt, wordpress chatbot, site search, ai search, anthropic,
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.5.2
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -48,6 +48,7 @@ Key principles:
 * 💬 Capsule chat bar with typed welcome text and 2 one-click pre-questions
 * 🎨 **"Match my theme colors" button, customizable colors, gradients, shadow and corner rounding for a chatbot that blends into your design**, check the [set-up guide](https://fabio-plugins.com/installation-guide/#step-05)
 * 🔒 **Secure and reliable answer generation**
+* 🛡️ Built-in protection against bots, active without any setting: questions are limited to 10 per minute, 60 per hour and 200 per day per visitor, and to 500 characters each. Sites behind Cloudflare are supported
 * 🤖 **Support for multiple AI providers**: OpenAI, Google Gemini, Mistral AI, and Anthropic (Claude) — bring your own API key, check the [set-up guide](https://fabio-plugins.com/installation-guide/#step-04)
 * OpenAI models: GPT-5.6 Luna, GPT-6 Luna
 * Google Gemini models: Gemini 3.1 Flash-Lite, Gemini 3.8 Flash
@@ -130,7 +131,9 @@ The analytics features store the following data in your own WordPress database. 
 * The path of the page where the question was asked (without the query string).
 * The clicks on the links shown by the chatbot (link address and time), linked to the conversation by the session identifier.
 
-The plugin does not store IP addresses, names, email addresses or user accounts. Questions typed by visitors are free text: please inform your visitors, in your privacy policy, that their questions are processed by the AI provider you selected. You can download the conversations as a CSV file and delete them from the Analytics page. The intent label is returned by the AI provider together with the answer, without any additional request.
+For abuse protection only, a hashed fingerprint of the visitor's IP address (or the account ID for logged-in users) is kept for about one day at most, to count questions per minute, hour and day. It is never linked to the conversations.
+
+The plugin does not store readable IP addresses, names, email addresses or user accounts. Questions typed by visitors are free text: please inform your visitors, in your privacy policy, that their questions are processed by the AI provider you selected. You can download the conversations as a CSV file and delete them from the Analytics page. The intent label is returned by the AI provider together with the answer, without any additional request.
 
 == Upgrade to Biz ==
 
@@ -178,9 +181,14 @@ Go to the Analytics page. It covers the last 24 hours. You will find the number 
 The AI model gives an intent label (purchase, price, delivery, support, comparison, contact, complaint, information, or off-topic) together with each answer, at no extra cost. Conversations recorded before version 1.2.0 have no label: the Analytics page offers an "Analyze with AI" button that labels them in short batches with your own API key. This uses a small number of API requests that you pay to your AI provider.
 
 = 🔒 Does the analytics use cookies or store personal data? =
-No cookies and no personal data such as IP addresses, names or email addresses. A random identifier is kept in the browser session storage only, and is deleted when the tab is closed. See the Privacy section for the full list of stored data.
+No cookies and no personal data such as IP addresses, names or email addresses. A random identifier is kept in the browser session storage only, and is deleted when the tab is closed. To block bots, a hashed fingerprint of the IP address is kept for about one day at most, separately from the analytics. See the Privacy section for the full list of stored data.
 
 == Changelog ==
+
+= 1.6.0 =
+* New: protection against bots that could use up your AI credits. Each visitor can ask up to 10 questions per minute, 60 per hour and 200 per day, and a question can have up to 500 characters. Active right after the update, nothing to configure
+* New: visitors are correctly recognized on sites behind Cloudflare
+* Changed: the Privacy section describes the temporary hashed fingerprint used to count questions
 
 = 1.5.2 =
 * Changed: each settings step title now shows two links that open in a new tab: "Check installation guide" and "Ask for help"
@@ -288,6 +296,9 @@ No cookies and no personal data such as IP addresses, names or email addresses. 
 * Initial submission of Fabio AI ChatBot Lite.
 
 == Upgrade Notice ==
+
+= 1.6.0 =
+Protection against bots that could use up your AI credits: questions per visitor and question length are now limited. Nothing to configure, no manual scan required.
 
 = 1.5.2 =
 New help links on each settings step: installation guide and support.

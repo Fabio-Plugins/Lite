@@ -18,6 +18,10 @@ document.addEventListener('DOMContentLoaded', function () {
   const isCapsule = !!capsuleRoot;
   // API du module capsule, créée plus bas.
   let capsuleApi = null;
+  // Maximum length of a question. The server enforces the same limit.
+  if (inputMessage && typeof fabioaiChatbotData !== 'undefined' && parseInt(fabioaiChatbotData.maxMessageLength, 10) > 0) {
+    inputMessage.maxLength = parseInt(fabioaiChatbotData.maxMessageLength, 10);
+  }
   let fabioaiChatbotStartTime = 0;
   let fabioaiChatbotTimerInterval = null;
 
@@ -33,7 +37,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const HISTORY_SKIP_TEXTS = [
     'Sorry, I could not generate an answer at this time.',
     '??????????'
-  ];
+  ].concat((typeof fabioaiChatbotData !== 'undefined' && fabioaiChatbotData.limitMessages) || []);
 
   // =========================
   // ANALYTICS : IDENTIFIANT DE SESSION ET SUIVI DES CLICS
@@ -565,6 +569,11 @@ document.addEventListener('DOMContentLoaded', function () {
           data.data.sources || [],
           parseInt(data.data.conversation_id, 10) || 0
           );
+
+        saveChatbotSession();
+      } else if (data && data.data && (data.data.code === 'rate_limited' || data.data.code === 'message_too_long') && data.data.message) {
+        // Too many questions, or question too long: message from the server.
+        addMessage(data.data.message, 'bot');
 
         saveChatbotSession();
       } else {
