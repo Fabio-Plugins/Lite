@@ -4,7 +4,7 @@ Tags: ai chatbot, chatgpt, wordpress chatbot, site search, ai search, anthropic,
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -185,6 +185,10 @@ No cookies and no personal data such as IP addresses, names or email addresses. 
 
 == Changelog ==
 
+= 1.6.1 =
+* Fixed: grouped source codes, for example [S1, S3], no longer appear in answers
+* Improved: the AI is now told not to write source codes inside its answers
+
 = 1.6.0 =
 * New: protection against bots that could use up your AI credits. Each visitor can ask up to 10 questions per minute, 60 per hour and 200 per day, and a question can have up to 500 characters. Active right after the update, nothing to configure
 * New: visitors are correctly recognized on sites behind Cloudflare
@@ -296,6 +300,9 @@ No cookies and no personal data such as IP addresses, names or email addresses. 
 * Initial submission of Fabio AI ChatBot Lite.
 
 == Upgrade Notice ==
+
+= 1.6.1 =
+Cleaner answers: no more technical source codes in the text. No manual scan required.
 
 = 1.6.0 =
 Protection against bots that could use up your AI credits: questions per visitor and question length are now limited. Nothing to configure, no manual scan required.
