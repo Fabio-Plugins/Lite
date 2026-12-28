@@ -28,6 +28,10 @@ class FabioAIChatbot_Shortcodes {
     // Nombre maximum de messages précédents de l'internaute ajoutés à la recherche.
     const FOLLOWUP_MAX_PREVIOUS = 3;
 
+    // Source markers the AI may leave in its answer: [S4], 【S4】, ［S4］, [S1, S3],
+    // [SOURCE_ID: S4], 【S4†source】. A text such as [S24 Ultra] is kept.
+    const SOURCE_MARKER_PATTERN = '/\s*[\[【［]\s*(?:SOURCE_IDS?\s*:\s*)?S[0-9]+(?:[\s,;]*S[0-9]+)*\s*(?:†[^\[\]【】［］\n]*)?[\]】］]/u';
+
     // Intentions possibles d'un internaute (analytics). Le chatbot en choisit une
     // pour chaque question. Les codes sont stockés tels quels en base ; les libellés
     // affichés au webmaster sont gérés par l'interface analytics.
@@ -1090,7 +1094,7 @@ class FabioAIChatbot_Shortcodes {
 
     Only ask the user to clarify their request if the QUESTION is still vague, unclear, or too broad after taking the CONVERSATION HISTORY into account.
 
-    If the CONTEXT does not contain the answer, say briefly that the website does not provide this information. Then, if the CONTEXT contains related content (a page, post, product, guide or topic on a similar subject), suggest up to 3 of them as alternatives: name each one in one short line explaining why it may help, and cite its SOURCE_ID. Only suggest content actually present in the CONTEXT, never invent an alternative, and never suggest content unrelated to the question. If nothing in the CONTEXT is related, just say the website does not provide this information.
+    If the CONTEXT does not contain the answer, say briefly that the website does not provide this information. Then, if the CONTEXT contains related content (a page, post, product, guide or topic on a similar subject), suggest up to 3 of them as alternatives: name each one in one short line explaining why it may help, and cite its SOURCE_ID in the USED_SOURCES line. Only suggest content actually present in the CONTEXT, never invent an alternative, and never suggest content unrelated to the question. If nothing in the CONTEXT is related, just say the website does not provide this information.
 
     Never guess, assume, invent, or use outside knowledge.
 
@@ -1113,6 +1117,7 @@ class FabioAIChatbot_Shortcodes {
     - If both site content and forum content (TYPE forum, topic or reply) are relevant, cite at least one of each.
     - Do not cite sources just to fill the source list.
     - Do not invent SOURCE_IDs. Use only SOURCE_IDs visible in the CONTEXT.
+    - Never write SOURCE_IDs inside the answer text. Use them only in the USED_SOURCES line, with standard square brackets.
     - At the very end of your answer, always add a separate technical line exactly like this: USED_SOURCES: [S1], [S2]
     - The USED_SOURCES line must contain only the SOURCE_IDs actually used in the answer.
     - Always include the USED_SOURCES line when the CONTEXT contains relevant information.
@@ -1175,7 +1180,8 @@ class FabioAIChatbot_Shortcodes {
     }
 
     if (!empty($source_marker_text) && !empty($context_sources)) {
-        if (preg_match_all('/[\[【]\s*S([0-9]+)\s*[\]】]/u', $source_marker_text, $matches)) {
+        if (preg_match_all(self::SOURCE_MARKER_PATTERN, $source_marker_text, $markers)
+            && preg_match_all('/S([0-9]+)/', implode(' ', $markers[0]), $matches)) {
             foreach ($matches[1] as $number) {
                 $source_id = 'S' . $number;
 
@@ -1224,8 +1230,7 @@ class FabioAIChatbot_Shortcodes {
     $answer = preg_replace('/^\s*INTENT\s*:\s*.*$/mi', '', $answer);
 
 // Remove remaining SOURCE_ID markers from the visible answer.
-    // (certains modèles écrivent les crochets en pleine largeur : 【S54】)
-    $answer = preg_replace('/\s*[\[【]\s*S[0-9]+\s*[\]】]/u', '', $answer);
+    $answer = preg_replace(self::SOURCE_MARKER_PATTERN, '', $answer);
 
 // Remove URLs wrapped in brackets or parentheses, e.g. "[(https://...)]" or "(https://...)".
     $answer = preg_replace('/\s*\[\s*\(?\s*https?:\/\/[^\s\]\)]+\s*\)?\s*\]/i', '', $answer);
